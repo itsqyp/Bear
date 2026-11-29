@@ -12,7 +12,7 @@ export const user = pgTable("user", {
   image: text("image"),
 
   // Username plugin fields.
-  username: text("username").unique(),
+  username: text("username").notNull().unique(),
 
   displayUsername: text("displayUsername"),
 
