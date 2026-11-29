@@ -1,4 +1,4 @@
-import { pgTable, text, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, boolean, timestamp, index } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -21,70 +21,82 @@ export const user = pgTable("user", {
   updatedAt: timestamp("updatedAt").defaultNow().notNull(),
 });
 
-export const session = pgTable("session", {
-  id: text("id").primaryKey(),
+export const session = pgTable(
+  "session",
+  {
+    id: text("id").primaryKey(),
 
-  expiresAt: timestamp("expiresAt").notNull(),
+    expiresAt: timestamp("expiresAt").notNull(),
 
-  token: text("token").notNull().unique(),
+    token: text("token").notNull().unique(),
 
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
 
-  updatedAt: timestamp("updatedAt").notNull(),
+    updatedAt: timestamp("updatedAt").notNull(),
 
-  ipAddress: text("ipAddress"),
+    ipAddress: text("ipAddress"),
 
-  userAgent: text("userAgent"),
+    userAgent: text("userAgent"),
 
-  userId: text("userId")
-    .notNull()
-    .references(() => user.id, {
-      onDelete: "cascade",
-    }),
-});
+    userId: text("userId")
+      .notNull()
+      .references(() => user.id, {
+        onDelete: "cascade",
+      }),
+  },
+  (table) => [index("session_user_id_idx").on(table.userId)],
+);
 
-export const account = pgTable("account", {
-  id: text("id").primaryKey(),
+export const account = pgTable(
+  "account",
+  {
+    id: text("id").primaryKey(),
 
-  accountId: text("accountId").notNull(),
+    accountId: text("accountId").notNull(),
 
-  providerId: text("providerId").notNull(),
+    providerId: text("providerId").notNull(),
 
-  userId: text("userId")
-    .notNull()
-    .references(() => user.id, {
-      onDelete: "cascade",
-    }),
+    userId: text("userId")
+      .notNull()
+      .references(() => user.id, {
+        onDelete: "cascade",
+      }),
 
-  accessToken: text("accessToken"),
+    accessToken: text("accessToken"),
 
-  refreshToken: text("refreshToken"),
+    refreshToken: text("refreshToken"),
 
-  idToken: text("idToken"),
+    idToken: text("idToken"),
 
-  accessTokenExpiresAt: timestamp("accessTokenExpiresAt"),
+    accessTokenExpiresAt: timestamp("accessTokenExpiresAt"),
 
-  refreshTokenExpiresAt: timestamp("refreshTokenExpiresAt"),
+    refreshTokenExpiresAt: timestamp("refreshTokenExpiresAt"),
 
-  scope: text("scope"),
+    scope: text("scope"),
 
-  password: text("password"),
+    password: text("password"),
 
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
 
-  updatedAt: timestamp("updatedAt").notNull(),
-});
+    updatedAt: timestamp("updatedAt").notNull(),
+  },
+  (table) => [index("account_user_id_idx").on(table.userId)],
+);
 
-export const verification = pgTable("verification", {
-  id: text("id").primaryKey(),
+export const verification = pgTable(
+  "verification",
+  {
+    id: text("id").primaryKey(),
 
-  identifier: text("identifier").notNull(),
+    identifier: text("identifier").notNull(),
 
-  value: text("value").notNull(),
+    value: text("value").notNull(),
 
-  expiresAt: timestamp("expiresAt").notNull(),
+    expiresAt: timestamp("expiresAt").notNull(),
 
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
 
-  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
-});
+    updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+  },
+  (table) => [index("verification_identifier_idx").on(table.identifier)],
+);
