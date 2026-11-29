@@ -1,8 +1,16 @@
 export const PROTOCOL_VERSION = 1;
 
-export type PlayerId = string;
+// --------------------------------------------------
+// Common identifiers
+// --------------------------------------------------
 
+export type PlayerId = string;
 export type RoomId = string;
+export type ServerId = string;
+
+// --------------------------------------------------
+// Common game types
+// --------------------------------------------------
 
 export interface Vector3 {
   x: number;
@@ -10,21 +18,40 @@ export interface Vector3 {
   z: number;
 }
 
+export interface MovementInput {
+  forward: boolean;
+  backward: boolean;
+  left: boolean;
+  right: boolean;
+}
+
 export interface PlayerInput {
   sequence: number;
-
-  movement: {
-    forward: boolean;
-    backward: boolean;
-    left: boolean;
-    right: boolean;
-  };
-
+  movement: MovementInput;
   rotationY: number;
 }
 
+// --------------------------------------------------
+// Player state
+// --------------------------------------------------
+
+export interface PlayerSnapshot {
+  playerId: PlayerId;
+  playerName: string;
+
+  position: Vector3;
+
+  rotationY: number;
+
+  health: number;
+}
+
+// --------------------------------------------------
+// Client -> Game Server messages
+// --------------------------------------------------
+
 export type ClientMessage =
-| {
+  | {
       type: "PING";
       timestamp: number;
     }
@@ -41,11 +68,15 @@ export type ClientMessage =
       type: "LEAVE_ROOM";
     };
 
+// --------------------------------------------------
+// Game Server -> Client messages
+// --------------------------------------------------
+
 export type ServerMessage =
   | {
       type: "CONNECTION_ESTABLISHED";
       protocolVersion: typeof PROTOCOL_VERSION;
-      serverId: string;
+      serverId: ServerId;
     }
   | {
       type: "PONG";
@@ -55,6 +86,17 @@ export type ServerMessage =
       type: "ROOM_JOINED";
       roomId: RoomId;
       playerId: PlayerId;
+    }
+  | {
+      type: "ROOM_LEFT";
+      roomId: RoomId;
+    }
+  | {
+      type: "GAME_STATE";
+      roomId: RoomId;
+      tick: number;
+      serverTime: number;
+      players: PlayerSnapshot[];
     }
   | {
       type: "ERROR";
