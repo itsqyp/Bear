@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@bear/shared": "workspace:*",
     "ws": "^8.22.2"
   },
   "devDependencies": {
