@@ -25,6 +25,8 @@ export function updateVerticalPhysics(player: Player, deltaTime: number): void {
   // Apply gravity.
   player.verticalVelocity -= gameConfig.physics.gravity * deltaTime;
 
+  // semi-implicit Euler integration step.
+
   // Update vertical position.
   player.position.y += player.verticalVelocity * deltaTime;
 }
