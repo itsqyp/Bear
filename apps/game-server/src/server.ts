@@ -10,6 +10,8 @@ import { connectionManager } from "./websocket/connection-manager.js";
 
 import { startHeartbeat } from "./websocket/heartbeat.js";
 
+import { startGameLoop } from "./simulation/game-loop.js";
+
 // --------------------------------------------------
 // Server state
 // --------------------------------------------------
@@ -20,6 +22,8 @@ let httpServer: Server | undefined;
 
 let heartbeatInterval: NodeJS.Timeout | undefined;
 
+let gameLoopInterval: NodeJS.Timeout | undefined;
+
 // --------------------------------------------------
 // Start game server
 // --------------------------------------------------
@@ -29,7 +33,11 @@ export function startGameServer(): void {
 
   const webSocketServer = createWebSocketServer(httpServer, () => shuttingDown);
 
+  // Start WebSocket heartbeat.
   heartbeatInterval = startHeartbeat(serverConfig.heartbeatInterval);
+
+  // Start the game simulation loop.
+  gameLoopInterval = startGameLoop();
 
   httpServer.on("error", (error) => {
     console.error("[HTTP Server] Error:", error);
@@ -62,6 +70,12 @@ export function startGameServer(): void {
 
     console.log(`\n[Server] Received ${signal}. Shutting down...`);
 
+    // Stop the game simulation loop.
+    if (gameLoopInterval) {
+      clearInterval(gameLoopInterval);
+    }
+
+    // Stop WebSocket heartbeat.
     if (heartbeatInterval) {
       clearInterval(heartbeatInterval);
     }
