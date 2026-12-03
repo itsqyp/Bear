@@ -1,0 +1,11 @@
+// --------------------------------------------------
+// Game Simulation Configuration
+// --------------------------------------------------
+
+export const gameConfig = {
+  // Simulation frequency.
+  tickRate: 20,
+
+  // Duration of one simulation tick in milliseconds.
+  tickInterval: 1000 / 20,
+} as const;
