@@ -9,9 +9,15 @@ export const gameConfig = {
   // Duration of one simulation tick in milliseconds.
   tickInterval: 1000 / 20,
 
-  // Player movement configuration.
+  // Horizontal movement configuration.
   movement: {
-    // Baseline movement speed in world units per second.
     baseSpeed: 6,
+  },
+
+  // Vertical physics configuration.
+  physics: {
+    gravity: 24,
+    jumpVelocity: 9,
+    groundY: 0,
   },
 } as const;
