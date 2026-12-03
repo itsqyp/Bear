@@ -29,6 +29,7 @@ export interface PlayerInput {
   sequence: number;
   movement: MovementInput;
   rotationY: number;
+  jump: boolean;
 }
 
 // --------------------------------------------------
