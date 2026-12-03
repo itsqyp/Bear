@@ -155,7 +155,8 @@ function handlePlayerInput(
     input.sequence < 1 ||
     !isMovementInput(input.movement) ||
     typeof input.rotationY !== "number" ||
-    !Number.isFinite(input.rotationY)
+    !Number.isFinite(input.rotationY) ||
+    typeof input.jump !== "boolean"
   ) {
     connectionManager.sendError(
       client,
@@ -181,9 +182,15 @@ function handlePlayerInput(
     return;
   }
 
+  // Detect a new jump-button press.
+  if (input.jump && !player.input.jump) {
+    player.jumpRequested = true;
+  }
+
   player.input = {
     movement: input.movement,
     rotationY: input.rotationY,
+    jump: input.jump,
   };
 
   player.lastInputSequence = input.sequence;
