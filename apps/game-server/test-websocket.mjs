@@ -229,6 +229,7 @@ async function runTests() {
           right: false,
         },
         rotationY: 1.25,
+        jump: false,
       },
     }),
   );
@@ -264,6 +265,7 @@ async function runTests() {
           right: false,
         },
         rotationY: 2,
+        jump: false,
       },
     }),
   );
