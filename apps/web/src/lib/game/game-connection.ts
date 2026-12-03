@@ -4,7 +4,7 @@ import type { ClientMessage, ServerMessage } from "@bear/shared";
 
 import { WebSocketClient } from "./websocket-client";
 
-import { useGameStore } from "@/stores/game-store";
+import { useGameStore } from "../../stores/game-store";
 
 // --------------------------------------------------
 // Game Connection
@@ -138,7 +138,7 @@ export class GameConnection {
             .getState()
             .setConnectionError("Game server protocol version mismatch.");
 
-          this.client.disconnect(1002, "Protocol version mismatch");
+          this.client.disconnect(4002, "Protocol version mismatch");
 
           return;
         }

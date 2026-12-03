@@ -67,7 +67,6 @@ export const useGameStore = create<GameStore>()((set) => ({
   setConnectionStatus: (status) =>
     set({
       connectionStatus: status,
-      connectionError: status === "error" ? undefined : null,
     }),
 
   // Update connection error.
