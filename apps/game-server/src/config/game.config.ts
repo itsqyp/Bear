@@ -8,4 +8,10 @@ export const gameConfig = {
 
   // Duration of one simulation tick in milliseconds.
   tickInterval: 1000 / 20,
+
+  // Player movement configuration.
+  movement: {
+    // Baseline movement speed in world units per second.
+    baseSpeed: 6,
+  },
 } as const;
