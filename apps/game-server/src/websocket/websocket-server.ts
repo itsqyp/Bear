@@ -1,94 +1,11 @@
-import { WebSocket, WebSocketServer, type RawData } from "ws";
+import { WebSocket, WebSocketServer } from "ws";
 
 import { PROTOCOL_VERSION } from "@bear/shared";
-
 import type { Server } from "node:http";
 
 import { connectionManager } from "./connection-manager.js";
-
+import { handleMessage, removePlayerFromRoom } from "./message-handler.js";
 import { serverConfig } from "../config/server.config.js";
-
-// --------------------------------------------------
-// Message utilities
-// --------------------------------------------------
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-// --------------------------------------------------
-// Incoming message handler
-// --------------------------------------------------
-
-function handleMessage(client: WebSocket, data: RawData): void {
-  let message: unknown;
-
-  try {
-    message = JSON.parse(data.toString());
-  } catch {
-    connectionManager.sendError(
-      client,
-      "INVALID_JSON",
-      "Message must contain valid JSON.",
-    );
-
-    return;
-  }
-
-  if (!isObject(message) || typeof message.type !== "string") {
-    connectionManager.sendError(
-      client,
-      "INVALID_MESSAGE",
-      "Message must contain a valid message type.",
-    );
-
-    return;
-  }
-
-  switch (message.type) {
-    case "PING": {
-      if (
-        typeof message.timestamp !== "number" ||
-        !Number.isFinite(message.timestamp)
-      ) {
-        connectionManager.sendError(
-          client,
-          "INVALID_TIMESTAMP",
-          "PING requires a valid timestamp.",
-        );
-
-        return;
-      }
-
-      connectionManager.send(client, {
-        type: "PONG",
-        timestamp: message.timestamp,
-      });
-
-      break;
-    }
-
-    case "JOIN_ROOM":
-    case "PLAYER_INPUT":
-    case "LEAVE_ROOM": {
-      connectionManager.sendError(
-        client,
-        "NOT_IMPLEMENTED",
-        `${message.type} is not implemented yet.`,
-      );
-
-      break;
-    }
-
-    default: {
-      connectionManager.sendError(
-        client,
-        "UNKNOWN_MESSAGE",
-        "The server does not recognize this message type.",
-      );
-    }
-  }
-}
 
 // --------------------------------------------------
 // WebSocket server factory
@@ -129,6 +46,12 @@ export function createWebSocketServer(
 
     // Client disconnected.
     client.on("close", (code, reason) => {
+      const roomId = removePlayerFromRoom(client);
+
+      if (roomId !== null) {
+        console.log(`[Room] Disconnected player removed from room ${roomId}.`);
+      }
+
       connectionManager.remove(client);
 
       console.log(
