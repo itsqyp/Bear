@@ -13,6 +13,10 @@ export interface Room {
   maxPlayers: number;
   players: Player[];
   status: RoomStatus;
+
+  // Simulation state.
+  tick: number;
+
   createdAt: number;
 }
 
@@ -42,6 +46,7 @@ export function createRoom(options: CreateRoomOptions): Room {
     maxPlayers: options.maxPlayers,
     players: [],
     status: "waiting",
+    tick: 0,
     createdAt: Date.now(),
   };
 }
