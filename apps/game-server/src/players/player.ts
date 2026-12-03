@@ -19,16 +19,26 @@ export interface Player {
 
   roomId: string | null;
 
+  // Position and rotation.
   position: Vector3;
   rotationY: number;
+
+  // Health.
   health: number;
 
-  // Latest input received from the client.
+  // Latest client input.
   input: {
     movement: MovementInput;
     rotationY: number;
+    jump: boolean;
   };
 
+  // Vertical physics state.
+  verticalVelocity: number;
+  isGrounded: boolean;
+  jumpRequested: boolean;
+
+  // Input tracking.
   lastInputSequence: number;
 
   joinedAt: number;
@@ -53,6 +63,7 @@ export function createPlayer(options: CreatePlayerOptions): Player {
     },
 
     rotationY: 0,
+
     health: 100,
 
     input: {
@@ -63,7 +74,12 @@ export function createPlayer(options: CreatePlayerOptions): Player {
         right: false,
       },
       rotationY: 0,
+      jump: false,
     },
+
+    verticalVelocity: 0,
+    isGrounded: true,
+    jumpRequested: false,
 
     lastInputSequence: 0,
 
