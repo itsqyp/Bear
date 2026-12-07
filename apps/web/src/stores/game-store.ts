@@ -9,6 +9,7 @@ type GameStateMessage = Extract<ServerMessage, { type: "GAME_STATE" }>;
 interface GameStore {
   connectionStatus: ConnectionStatus;
   connectionError: string | null;
+  serverReady: boolean;
 
   roomId: string | null;
   playerId: string | null;
@@ -29,12 +30,13 @@ interface GameStore {
 
   setGameState: (message: GameStateMessage) => void;
   resetGameState: () => void;
+  setServerReady: (ready: boolean) => void;
 }
 
 const initialState = {
   connectionStatus: "disconnected" as ConnectionStatus,
   connectionError: null,
-
+  serverReady: false,
   roomId: null,
   playerId: null,
   maxPlayers: null,
@@ -90,5 +92,9 @@ export const useGameStore = create<GameStore>()((set) => ({
     set({
       ...initialState,
       connectionStatus: "connected",
+    }),
+  setServerReady: (ready) =>
+    set({
+      serverReady: ready,
     }),
 }));
