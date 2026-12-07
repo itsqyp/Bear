@@ -96,4 +96,10 @@ export type ServerMessage =
       type: "ERROR";
       code: string;
       message: string;
+    }
+  | {
+      type: "ROOM_CREATED";
+      roomId: RoomId;
+      playerId: PlayerId;
+      maxPlayers: number;
     };
