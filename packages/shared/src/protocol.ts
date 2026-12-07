@@ -52,22 +52,15 @@ export interface PlayerSnapshot {
 // --------------------------------------------------
 
 export type ClientMessage =
+  | { type: "PING"; timestamp: number }
   | {
-      type: "PING";
-      timestamp: number;
-    }
-  | {
-      type: "JOIN_ROOM";
-      roomId: RoomId;
+      type: "CREATE_ROOM";
       playerName: string;
+      maxPlayers: number;
     }
-  | {
-      type: "PLAYER_INPUT";
-      input: PlayerInput;
-    }
-  | {
-      type: "LEAVE_ROOM";
-    };
+  | { type: "JOIN_ROOM"; roomId: RoomId; playerName: string }
+  | { type: "PLAYER_INPUT"; input: PlayerInput }
+  | { type: "LEAVE_ROOM" };
 
 // --------------------------------------------------
 // Game Server -> Client messages
