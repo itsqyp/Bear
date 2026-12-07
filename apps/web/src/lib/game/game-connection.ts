@@ -170,6 +170,22 @@ export class GameConnection {
       }
 
       // --------------------------------------------
+      // Room Created
+      // --------------------------------------------
+
+      case "ROOM_CREATED": {
+        useGameStore
+          .getState()
+          .setRoom(message.roomId, message.playerId, message.maxPlayers);
+
+        console.log(
+          `[GameConnection] Created room: ${message.roomId} (${message.maxPlayers} players)`,
+        );
+
+        break;
+      }
+
+      // --------------------------------------------
       // Room Joined
       // --------------------------------------------
 
