@@ -37,6 +37,98 @@ export function removePlayerFromRoom(socket: WebSocket): string | null {
 }
 
 // --------------------------------------------------
+// CREATE_ROOM
+// --------------------------------------------------
+
+function handleCreateRoom(
+  client: WebSocket,
+  message: Record<string, unknown>,
+): void {
+  if (
+    typeof message.playerName !== "string" ||
+    typeof message.maxPlayers !== "number"
+  ) {
+    connectionManager.sendError(
+      client,
+      "INVALID_CREATE_ROOM_REQUEST",
+      "CREATE_ROOM requires a playerName and maxPlayers.",
+    );
+    return;
+  }
+
+  const playerName = message.playerName.trim();
+  const maxPlayers = message.maxPlayers;
+
+  // Validate player name.
+  if (!playerName || playerName.length > 24) {
+    connectionManager.sendError(
+      client,
+      "INVALID_PLAYER_NAME",
+      "Player name must contain between 1 and 24 characters.",
+    );
+    return;
+  }
+
+  // Validate room capacity.
+  if (!Number.isInteger(maxPlayers) || maxPlayers < 2 || maxPlayers > 8) {
+    connectionManager.sendError(
+      client,
+      "INVALID_ROOM_CAPACITY",
+      "Room capacity must be between 2 and 8 players.",
+    );
+    return;
+  }
+
+  // Prevent one connection from creating multiple players.
+  if (playerManager.getBySocket(client)) {
+    connectionManager.sendError(
+      client,
+      "ALREADY_IN_ROOM",
+      "This connection already belongs to a player.",
+    );
+    return;
+  }
+
+  // Create the room.
+  const room = roomManager.create({
+    maxPlayers,
+  });
+
+  // Create the room creator.
+  const player = playerManager.create({
+    name: playerName,
+    socket: client,
+  });
+
+  // Automatically add the creator to the room.
+  const added = roomManager.addPlayer(room.id, player);
+
+  if (!added) {
+    playerManager.removeById(player.id);
+    roomManager.removeRoom(room.id);
+
+    connectionManager.sendError(
+      client,
+      "ROOM_CREATION_FAILED",
+      "Unable to add the creator to the new room.",
+    );
+    return;
+  }
+
+  // Confirm successful room creation.
+  connectionManager.send(client, {
+    type: "ROOM_CREATED",
+    roomId: room.id,
+    playerId: player.id,
+    maxPlayers: room.maxPlayers,
+  });
+
+  console.log(
+    `[Room] Created room ${room.id} by ${player.name}. Capacity: ${room.maxPlayers}`,
+  );
+}
+
+// --------------------------------------------------
 // JOIN_ROOM
 // --------------------------------------------------
 
@@ -266,6 +358,11 @@ export function handleMessage(client: WebSocket, data: RawData): void {
         timestamp: message.timestamp,
       });
 
+      break;
+    }
+
+    case "CREATE_ROOM": {
+      handleCreateRoom(client, message);
       break;
     }
 
