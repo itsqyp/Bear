@@ -51,6 +51,23 @@ export class GameConnection {
     this.client.connect(url);
   }
 
+  createRoom(playerName: string, maxPlayers: number): boolean {
+    if (!this.serverReady) {
+      console.warn(
+        "[GameConnection] Cannot create room before server handshake.",
+      );
+      return false;
+    }
+
+    const message: ClientMessage = {
+      type: "CREATE_ROOM",
+      playerName,
+      maxPlayers,
+    };
+
+    return this.client.send(message);
+  }
+
   // ------------------------------------------------
   // Join Room
   // ------------------------------------------------
