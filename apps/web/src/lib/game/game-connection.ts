@@ -22,6 +22,7 @@ export class GameConnection {
 
         if (status === "disconnected" || status === "error") {
           this.serverReady = false;
+          useGameStore.getState().setServerReady(false);
         }
       },
 
@@ -161,7 +162,7 @@ export class GameConnection {
         }
 
         this.serverReady = true;
-
+        useGameStore.getState().setServerReady(true);
         console.log(
           `[GameConnection] Connected to server: ${message.serverId}`,
         );
