@@ -109,4 +109,11 @@ export type ServerMessage =
       roomId: RoomId;
       playerId: PlayerId;
       maxPlayers: number;
+    }
+  | {
+      type: "ROOM_STATE";
+      roomId: RoomId;
+      status: RoomStatus;
+      maxPlayers: number;
+      players: RoomPlayerSnapshot[];
     };
