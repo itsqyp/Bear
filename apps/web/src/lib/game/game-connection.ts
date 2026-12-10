@@ -1,9 +1,7 @@
 import { PROTOCOL_VERSION } from "@bear/shared";
-
 import type { ClientMessage, ServerMessage } from "@bear/shared";
 
 import { WebSocketClient } from "./websocket-client";
-
 import { useGameStore } from "../../stores/game-store";
 
 // --------------------------------------------------
@@ -40,6 +38,7 @@ export class GameConnection {
         );
 
         this.serverReady = false;
+        useGameStore.getState().setServerReady(false);
       },
     });
   }
@@ -51,6 +50,10 @@ export class GameConnection {
   connect(url: string): void {
     this.client.connect(url);
   }
+
+  // ------------------------------------------------
+  // Create Room
+  // ------------------------------------------------
 
   createRoom(playerName: string, maxPlayers: number): boolean {
     if (!this.serverReady) {
@@ -113,6 +116,7 @@ export class GameConnection {
 
   disconnect(): void {
     this.serverReady = false;
+    useGameStore.getState().setServerReady(false);
 
     this.client.disconnect();
   }
@@ -139,7 +143,6 @@ export class GameConnection {
       message = parsed as ServerMessage;
     } catch (error) {
       console.error("[GameConnection] Failed to parse server message:", error);
-
       return;
     }
 
@@ -163,6 +166,7 @@ export class GameConnection {
 
         this.serverReady = true;
         useGameStore.getState().setServerReady(true);
+
         console.log(
           `[GameConnection] Connected to server: ${message.serverId}`,
         );
@@ -194,6 +198,20 @@ export class GameConnection {
         useGameStore.getState().setRoom(message.roomId, message.playerId);
 
         console.log(`[GameConnection] Joined room: ${message.roomId}`);
+
+        break;
+      }
+
+      // --------------------------------------------
+      // Room State
+      // --------------------------------------------
+
+      case "ROOM_STATE": {
+        useGameStore.getState().setRoomState(message);
+
+        console.log(
+          `[GameConnection] Room state updated: ${message.players.length}/${message.maxPlayers} players (${message.status})`,
+        );
 
         break;
       }
