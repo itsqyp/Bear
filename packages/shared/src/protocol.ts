@@ -47,6 +47,13 @@ export interface PlayerSnapshot {
   health: number;
 }
 
+export type RoomStatus = "waiting" | "active" | "completed";
+
+export interface RoomPlayerSnapshot {
+  playerId: PlayerId;
+  playerName: string;
+}
+
 // --------------------------------------------------
 // Client -> Game Server messages
 // --------------------------------------------------
