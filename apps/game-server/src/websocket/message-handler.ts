@@ -5,7 +5,7 @@ import type { MovementInput } from "@bear/shared";
 import { connectionManager } from "./connection-manager.js";
 import { playerManager } from "../players/player-manager.js";
 import { roomManager } from "../rooms/room-manager.js";
-
+import { broadcastRoomState } from "../rooms/room-state-broadcaster.js";
 // --------------------------------------------------
 // Message Validation
 // --------------------------------------------------
@@ -18,7 +18,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 // Remove Player From Current Room
 // --------------------------------------------------
 
-export function removePlayerFromRoom(socket: WebSocket): string | null {
+export function removePlayerFromRoom(socket: WebSocket) {
   const player = playerManager.getBySocket(socket);
 
   if (!player) {
@@ -28,12 +28,23 @@ export function removePlayerFromRoom(socket: WebSocket): string | null {
   const roomId = player.roomId;
 
   if (roomId !== null) {
+    // Keep a reference to the room before removing the player.
+    const room = roomManager.getById(roomId);
+
     roomManager.removePlayer(roomId, player.id);
+    playerManager.removeById(player.id);
+
+    // Notify the remaining players.
+    if (room) {
+      broadcastRoomState(room);
+    }
+
+    return roomId;
   }
 
   playerManager.removeById(player.id);
 
-  return roomId;
+  return null;
 }
 
 // --------------------------------------------------
@@ -59,7 +70,6 @@ function handleCreateRoom(
   const playerName = message.playerName.trim();
   const maxPlayers = message.maxPlayers;
 
-  // Validate player name.
   if (!playerName || playerName.length > 24) {
     connectionManager.sendError(
       client,
@@ -69,7 +79,6 @@ function handleCreateRoom(
     return;
   }
 
-  // Validate room capacity.
   if (!Number.isInteger(maxPlayers) || maxPlayers < 2 || maxPlayers > 8) {
     connectionManager.sendError(
       client,
@@ -79,7 +88,6 @@ function handleCreateRoom(
     return;
   }
 
-  // Prevent one connection from creating multiple players.
   if (playerManager.getBySocket(client)) {
     connectionManager.sendError(
       client,
@@ -89,18 +97,15 @@ function handleCreateRoom(
     return;
   }
 
-  // Create the room.
   const room = roomManager.create({
     maxPlayers,
   });
 
-  // Create the room creator.
   const player = playerManager.create({
     name: playerName,
     socket: client,
   });
 
-  // Automatically add the creator to the room.
   const added = roomManager.addPlayer(room.id, player);
 
   if (!added) {
@@ -122,6 +127,9 @@ function handleCreateRoom(
     playerId: player.id,
     maxPlayers: room.maxPlayers,
   });
+
+  // Broadcast the initial room state.
+  broadcastRoomState(room);
 
   console.log(
     `[Room] Created room ${room.id} by ${player.name}. Capacity: ${room.maxPlayers}`,
@@ -151,7 +159,16 @@ function handleJoinRoom(
   const roomId = message.roomId.trim();
   const playerName = message.playerName.trim();
 
-  if (!roomId || !playerName || playerName.length > 24) {
+  if (!roomId) {
+    connectionManager.sendError(
+      client,
+      "INVALID_ROOM_ID",
+      "A valid room ID is required.",
+    );
+    return;
+  }
+
+  if (!playerName || playerName.length > 24) {
     connectionManager.sendError(
       client,
       "INVALID_PLAYER_NAME",
@@ -198,17 +215,20 @@ function handleJoinRoom(
     return;
   }
 
+  // Confirm successful room joining.
   connectionManager.send(client, {
     type: "ROOM_JOINED",
     roomId: room.id,
     playerId: player.id,
   });
 
+  // Broadcast the updated room state to every player.
+  broadcastRoomState(room);
+
   console.log(
     `[Room] Player ${player.name} joined room ${room.id}. Players: ${room.players.length}/${room.maxPlayers}`,
   );
 }
-
 // --------------------------------------------------
 // PLAYER_INPUT
 // --------------------------------------------------
