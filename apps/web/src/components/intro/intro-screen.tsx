@@ -34,6 +34,7 @@ function getServerPageLoadSnapshot() {
 export default function IntroScreen({ onComplete }: IntroScreenProps) {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [animationFinished, setAnimationFinished] = useState(false);
+  const [shouldFadeOut, setShouldFadeOut] = useState(false);
 
   const documentLoaded = useSyncExternalStore(
     subscribeToPageLoad,
@@ -41,10 +42,40 @@ export default function IntroScreen({ onComplete }: IntroScreenProps) {
     getServerPageLoadSnapshot,
   );
 
-  const isExiting = imageLoaded && documentLoaded && animationFinished;
+  const introReady = imageLoaded && documentLoaded && animationFinished;
 
+  // Prevent background scrolling while the intro is displayed.
   useEffect(() => {
-    if (!isExiting) {
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    const previousBodyOverflow = document.body.style.overflow;
+
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      document.body.style.overflow = previousBodyOverflow;
+    };
+  }, []);
+
+  // Wait 5 seconds after the final text animation finishes.
+  useEffect(() => {
+    if (!introReady) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      setShouldFadeOut(true);
+    }, 5000);
+
+    return () => {
+      window.clearTimeout(timeout);
+    };
+  }, [introReady]);
+
+  // Complete the transition after the 800ms fade-out.
+  useEffect(() => {
+    if (!shouldFadeOut) {
       return;
     }
 
@@ -55,10 +86,12 @@ export default function IntroScreen({ onComplete }: IntroScreenProps) {
     return () => {
       window.clearTimeout(timeout);
     };
-  }, [isExiting, onComplete]);
+  }, [shouldFadeOut, onComplete]);
 
   return (
-    <div className={`intro-screen ${isExiting ? "intro-screen--exiting" : ""}`}>
+    <div
+      className={`intro-screen ${shouldFadeOut ? "intro-screen--exiting" : ""}`}
+    >
       <Image
         src={wallpaper}
         alt="Bear game wallpaper"
@@ -78,7 +111,13 @@ export default function IntroScreen({ onComplete }: IntroScreenProps) {
 
         <IntroSubtitle />
 
-        <IntroCredit onAnimationEnd={() => setAnimationFinished(true)} />
+        <IntroCredit
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget) {
+              setAnimationFinished(true);
+            }
+          }}
+        />
       </div>
     </div>
   );

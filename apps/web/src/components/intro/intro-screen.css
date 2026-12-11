@@ -11,6 +11,10 @@
   align-items: center;
   justify-content: center;
 
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+
   overflow: hidden;
 
   background-color: var(--carbon-black);
@@ -31,7 +35,7 @@
 .intro-wallpaper {
   position: absolute;
   inset: 0;
-
+  opacity: 0.5;
   width: 100%;
   height: 100%;
 
@@ -50,6 +54,7 @@
   flex-direction: column;
   align-items: center;
 
+  width: 100%;
   padding: 24px;
 
   text-align: center;
@@ -68,39 +73,60 @@
 .intro-title,
 .intro-subtitle,
 .intro-credit {
-  color: var(--porcelain);
+  color: var(--color-porcelain);
 
   opacity: 0;
-  animation: intro-fade-in 1200ms ease forwards;
+
+  animation-name: intro-fade-in;
+  animation-duration: 1200ms;
+  animation-timing-function: ease;
+  animation-fill-mode: both;
+
+  /* Animations wait until the wallpaper loads. */
+  animation-play-state: paused;
 }
+
+/* BEAR */
 
 .intro-title {
   margin: 0;
 
-  font-size: clamp(2rem, 7vw, 5rem);
+  font-size: clamp(3.5rem, 12vw, 9rem);
   line-height: 1.5;
 
   animation-delay: 0ms;
 }
 
+/* 3D Multiplayer Online Game */
+
 .intro-subtitle {
-  margin-top: 32px;
+  margin-top: 40px;
   margin-bottom: 0;
 
-  font-size: clamp(0.55rem, 1.5vw, 1rem);
+  font-size: clamp(0.9rem, 2.5vw, 1.8rem);
   line-height: 2;
 
   animation-delay: 1400ms;
 }
 
+/* Built By Abir Bro */
+
 .intro-credit {
-  margin-top: 28px;
+  margin-top: 36px;
   margin-bottom: 0;
 
-  font-size: clamp(0.5rem, 1.2vw, 0.8rem);
+  font-size: clamp(0.8rem, 2vw, 1.4rem);
   line-height: 2;
 
   animation-delay: 2800ms;
+}
+
+/* Start animations after wallpaper loads. */
+
+.intro-content--visible .intro-title,
+.intro-content--visible .intro-subtitle,
+.intro-content--visible .intro-credit {
+  animation-play-state: running;
 }
 
 /* ========================================
@@ -116,20 +142,30 @@
     opacity: 1;
   }
 }
-
 /* ========================================
    REDUCED MOTION
 ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .intro-screen {
-    transition-duration: 0.01ms;
+    transition-duration: 200ms;
   }
 
   .intro-title,
   .intro-subtitle,
   .intro-credit {
-    animation-duration: 0.01ms;
+    animation-duration: 1ms;
+  }
+
+  .intro-title {
     animation-delay: 0ms;
+  }
+
+  .intro-subtitle {
+    animation-delay: 1400ms;
+  }
+
+  .intro-credit {
+    animation-delay: 2800ms;
   }
 }
