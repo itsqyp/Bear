@@ -22,8 +22,8 @@ export default function GameLobby() {
   const roomId = useGameStore((state) => state.roomId);
   const playerId = useGameStore((state) => state.playerId);
   const roomCapacity = useGameStore((state) => state.maxPlayers);
-  const players = useGameStore((state) => state.players);
-  const tick = useGameStore((state) => state.tick);
+  const roomStatus = useGameStore((state) => state.roomStatus);
+  const roomPlayers = useGameStore((state) => state.roomPlayers);
 
   const isConnected = connectionStatus === "connected";
   const isInRoom = roomId !== null;
@@ -298,33 +298,27 @@ export default function GameLobby() {
               </div>
 
               <div>
-                <p className="text-sm text-gray-400">Room Capacity</p>
-                <p className="mt-1">
-                  {roomCapacity ?? "Not available"} players
+                <p className="text-sm text-gray-400">Room Status</p>
+                <p className="mt-1 capitalize">
+                  {roomStatus ?? "Not available"}
                 </p>
               </div>
 
               <div>
-                <p className="text-sm text-gray-400">
-                  Players in Latest Game State
-                </p>
+                <p className="text-sm text-gray-400">Players in Room</p>
                 <p className="mt-1">
-                  {players.length}
+                  {roomPlayers.length}
                   {roomCapacity !== null ? ` / ${roomCapacity}` : ""}
                 </p>
               </div>
 
-              <div>
-                <p className="text-sm text-gray-400">Latest Server Tick</p>
-                <p className="mt-1">{tick}</p>
-              </div>
-
-              {players.length > 0 && (
+              {/* Room Players */}
+              {roomPlayers.length > 0 && (
                 <div>
                   <h3 className="mb-3 font-medium">Players</h3>
 
                   <div className="space-y-2">
-                    {players.map((player) => (
+                    {roomPlayers.map((player) => (
                       <div
                         key={player.playerId}
                         className="rounded-lg bg-black/30 p-3"
@@ -333,19 +327,15 @@ export default function GameLobby() {
                           {player.playerName}
                           {player.playerId === playerId && " (You)"}
                         </p>
-
-                        <p className="text-xs text-gray-400">
-                          Health: {player.health}
-                        </p>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
 
-              {players.length === 0 && (
+              {roomPlayers.length === 0 && (
                 <p className="text-sm text-gray-500">
-                  Waiting for the game server to send the first game state.
+                  Waiting for players to join.
                 </p>
               )}
             </div>
