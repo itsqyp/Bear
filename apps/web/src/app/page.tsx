@@ -1,5 +1,5 @@
-import GameLobby from "@/components/game-lobby";
+import HomeExperience from "@/components/home-experience";
 
-export default function Home() {
-  return <GameLobby />;
+export default function HomePage() {
+  return <HomeExperience />;
 }
