@@ -4,7 +4,7 @@ import { useEffect, useSyncExternalStore, useState } from "react";
 import Image from "next/image";
 
 import wallpaper from "../../../../../packages/shared/assets/wallpaper1.png";
-
+import mobileWallpaper from "../../../../../packages/shared/assets/mobilewallpaper1.png";
 import IntroTitle from "./intro-title";
 import IntroSubtitle from "./intro-subtitle";
 import IntroCredit from "./intro-credit";
@@ -92,15 +92,19 @@ export default function IntroScreen({ onComplete }: IntroScreenProps) {
     <div
       className={`intro-screen ${shouldFadeOut ? "intro-screen--exiting" : ""}`}
     >
-      <Image
-        src={wallpaper}
-        alt="Bear game wallpaper"
-        fill
-        priority
-        sizes="100vw"
-        className="intro-wallpaper"
-        onLoad={() => setImageLoaded(true)}
-      />
+      <picture className="intro-wallpaper-container">
+        <source media="(max-width: 767px)" srcSet={mobileWallpaper.src} />
+
+        <Image
+          src={wallpaper}
+          alt="Bear game wallpaper"
+          fill
+          priority
+          sizes="100vw"
+          className="intro-wallpaper"
+          onLoad={() => setImageLoaded(true)}
+        />
+      </picture>
 
       <div
         className={`intro-content ${
