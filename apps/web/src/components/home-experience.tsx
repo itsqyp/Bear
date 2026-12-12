@@ -1,20 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 import IntroScreen from "./intro/intro-screen";
-import GameLobby from "./game-lobby";
 
 export default function HomeExperience() {
-  const [introFinished, setIntroFinished] = useState(false);
+  const router = useRouter();
 
-  return (
-    <>
-      <GameLobby />
+  function handleIntroComplete() {
+    router.replace("/mainmenu");
+  }
 
-      {!introFinished && (
-        <IntroScreen onComplete={() => setIntroFinished(true)} />
-      )}
-    </>
-  );
+  return <IntroScreen onComplete={handleIntroComplete} />;
 }
