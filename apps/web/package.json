@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@bear/data": "workspace:*",
     "@bear/database": "workspace:*",
     "@bear/shared": "workspace:*",
     "@fontsource/press-start-2p": "^5.3.1",
