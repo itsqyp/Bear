@@ -1,6 +1,4 @@
-import Image from "next/image";
-
-import wallpaper from "../../../../../packages/shared/assets/mainmenu/mainmenu-1.png";
+import WallpaperBackground from "./wallpaper/wallpaper-background";
 
 import MainMenuActions from "./navigation/main-menu-actions";
 import AccountButton from "./navigation/account-button";
@@ -12,14 +10,7 @@ export default function MainMenu() {
   return (
     <main className="main-menu">
       {/* Background */}
-      <Image
-        src={wallpaper}
-        alt="Main menu background"
-        fill
-        priority
-        sizes="100vw"
-        className="main-menu-wallpaper"
-      />
+      <WallpaperBackground />
 
       {/* Account */}
       <div className="main-menu-account">
