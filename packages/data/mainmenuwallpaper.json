@@ -1,0 +1,16 @@
+{
+  "wallpapers": [
+    {
+      "id": "mainmenu-1",
+      "src": "/images/mainmenu/mainmenu-1.png"
+    },
+    {
+      "id": "mainmenu-2",
+      "src": "/images/mainmenu/mainmenu-2.png"
+    },
+    {
+      "id": "mainmenu-3",
+      "src": "/images/mainmenu/mainmenu-3.png"
+    }
+  ]
+}
