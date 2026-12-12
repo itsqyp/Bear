@@ -1,0 +1,118 @@
+/* ========================================
+   WALLPAPER BACKGROUND
+======================================== */
+
+.wallpaper-background {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  background-color: var(--carbon-black);
+
+  pointer-events: none;
+}
+
+/* ========================================
+   WALLPAPER LAYERS
+======================================== */
+
+.wallpaper-layer {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+  opacity: 0.5;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.wallpaper-layer--current {
+  z-index: 0;
+}
+
+/* ========================================
+   TRANSITION ANIMATIONS
+======================================== */
+
+.wallpaper-transition--top-to-bottom {
+  z-index: 1;
+  animation: wallpaper-from-top 1200ms ease-in-out forwards;
+}
+
+.wallpaper-transition--bottom-to-top {
+  z-index: 1;
+  animation: wallpaper-from-bottom 1200ms ease-in-out forwards;
+}
+
+.wallpaper-transition--left-to-right {
+  z-index: 1;
+  animation: wallpaper-from-left 1200ms ease-in-out forwards;
+}
+
+.wallpaper-transition--right-to-left {
+  z-index: 1;
+  animation: wallpaper-from-right 1200ms ease-in-out forwards;
+}
+
+/* ========================================
+   KEYFRAMES
+======================================== */
+
+@keyframes wallpaper-from-top {
+  from {
+    transform: translateY(-100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes wallpaper-from-bottom {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes wallpaper-from-left {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes wallpaper-from-right {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .wallpaper-transition--top-to-bottom,
+  .wallpaper-transition--bottom-to-top,
+  .wallpaper-transition--left-to-right,
+  .wallpaper-transition--right-to-left {
+    animation-duration: 1ms !important;
+  }
+}
