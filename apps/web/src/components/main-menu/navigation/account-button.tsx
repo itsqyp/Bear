@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import accountLogo from "../../../../../../packages/shared/assets/mainmenu/accountlogo.png";
+import accountLogo from "../../../../../../packages/shared/assets/mainmenu/accountLogo.png";
 
 export default function AccountButton() {
   return (
