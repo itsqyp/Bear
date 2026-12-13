@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { authClient } from "@/lib/auth-client";
@@ -8,6 +9,12 @@ export default function AccountPage() {
   const router = useRouter();
 
   const { data: session, isPending } = authClient.useSession();
+
+  useEffect(() => {
+    if (!isPending && !session?.user) {
+      router.replace("/signup");
+    }
+  }, [isPending, session, router]);
 
   async function handleLogout() {
     const { error } = await authClient.signOut();
@@ -21,18 +28,12 @@ export default function AccountPage() {
     router.refresh();
   }
 
-  if (isPending) {
+  if (isPending || !session?.user) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-carbon-black text-porcelain">
         <p className="text-sm">LOADING ACCOUNT...</p>
       </main>
     );
-  }
-
-  if (!session?.user) {
-    router.replace("/signup");
-
-    return null;
   }
 
   return (
@@ -42,7 +43,6 @@ export default function AccountPage() {
 
         <div className="mt-10 space-y-5 text-sm">
           <p>USERNAME: {session.user.name}</p>
-
           <p>EMAIL: {session.user.email}</p>
         </div>
 
