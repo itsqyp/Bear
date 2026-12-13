@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
-import accountLogo from "../../../../../../packages/shared/assets/mainmenu/accountlogo.png";
+import accountLogo from "../../../../../../packages/shared/assets/mainmenu/accountLogo.png";
 
 import { useSession } from "@/lib/auth-client";
 
