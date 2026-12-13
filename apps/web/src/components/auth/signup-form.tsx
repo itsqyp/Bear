@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+import { authClient } from "@/lib/auth-client";
 
 type SignupFormData = {
   username: string;
@@ -12,6 +15,8 @@ type SignupFormData = {
 type SignupErrors = Partial<Record<keyof SignupFormData, string>>;
 
 export default function SignupForm() {
+  const router = useRouter();
+
   const [formData, setFormData] = useState<SignupFormData>({
     username: "",
     email: "",
@@ -20,6 +25,7 @@ export default function SignupForm() {
   });
 
   const [errors, setErrors] = useState<SignupErrors>({});
+  const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -34,6 +40,8 @@ export default function SignupForm() {
       ...previous,
       [name]: undefined,
     }));
+
+    setFormError("");
   }
 
   function validateForm(): boolean {
@@ -71,8 +79,10 @@ export default function SignupForm() {
     return Object.keys(newErrors).length === 0;
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    setFormError("");
 
     if (!validateForm()) {
       return;
@@ -80,10 +90,27 @@ export default function SignupForm() {
 
     setIsSubmitting(true);
 
-    // Better Auth integration will be added in the next step.
-    console.log("Signup form validation passed.");
+    try {
+      const result = await authClient.signUp.email({
+        name: formData.username.trim(),
+        username: formData.username.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+      });
 
-    setIsSubmitting(false);
+      if (result.error) {
+        setFormError(result.error.message || "Unable to create your account.");
+
+        return;
+      }
+
+      router.replace("/mainmenu");
+      router.refresh();
+    } catch {
+      setFormError("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   const inputClassName =
@@ -189,13 +216,23 @@ export default function SignupForm() {
             )}
           </div>
 
+          {/* Server error */}
+          {formError && (
+            <p
+              role="alert"
+              className="text-center text-xs leading-6 text-red-400"
+            >
+              {formError}
+            </p>
+          )}
+
           {/* Submit */}
           <button
             type="submit"
             disabled={isSubmitting}
             className="w-full rounded-md bg-rebecca-purple px-4 py-4 text-xs text-porcelain transition hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isSubmitting ? "PLEASE WAIT..." : "CREATE ACCOUNT"}
+            {isSubmitting ? "CREATING ACCOUNT..." : "CREATE ACCOUNT"}
           </button>
         </form>
 
