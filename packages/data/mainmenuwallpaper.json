@@ -11,6 +11,26 @@
     {
       "id": "mainmenu-3",
       "src": "/images/mainmenu/mainmenu-3.png"
+    },
+    {
+      "id": "mainmenu-4",
+      "src": "/images/mainmenu/mainmenu-4.png"
+    },
+    {
+      "id": "mainmenu-5",
+      "src": "/images/mainmenu/mainmenu-5.png"
+    },
+    {
+      "id": "mainmenu-6",
+      "src": "/images/mainmenu/mainmenu-6.png"
+    },
+    {
+      "id": "mainmenu-7",
+      "src": "/images/mainmenu/mainmenu-7.png"
+    },
+    {
+      "id": "mainmenu-8",
+      "src": "/images/mainmenu/mainmenu-8.png"
     }
   ]
 }
